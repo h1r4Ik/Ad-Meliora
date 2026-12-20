@@ -20,28 +20,35 @@ export default function Header() {
       let current = '';
       NAV_LINKS.forEach((l) => {
         const el = document.getElementById(l.id);
-        if (el && el.getBoundingClientRect().top < window.innerHeight * 0.4) current = l.id;
+        if (el && el.getBoundingClientRect().top < window.innerHeight * 0.45) current = l.id;
       });
       setActive(current || 'what-we-do');
     };
     window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   return (
     <header className="absolute top-0 inset-x-0 z-50 font-brut">
-      <div className="max-w-[1280px] mx-auto px-5 md:px-10 pt-5 flex items-center justify-between">
-        <Link href="/" className="font-brut font-bold text-xl text-ink no-underline">
-          Ad meliora
-        </Link>
+      <div className="max-w-[1680px] mx-auto px-5 md:px-8 lg:px-10 pt-5 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] md:gap-4">
+        {/* Left cyan dot mark */}
+        <Link
+          href="/"
+          aria-label="Ad Meliora Home"
+          className="w-10 h-10 rounded-full bg-brut-cyan border-[2.5px] border-ink shadow-brut-sm flex-shrink-0 justify-self-start transition-transform hover:scale-105"
+        />
 
-        <nav className="hidden md:flex items-center gap-1 bg-canvas border-2 border-ink rounded-full p-1">
+        {/* Center pill nav (true horizontal center) */}
+        <nav className="hidden md:flex items-center gap-1 justify-self-center bg-white border-[2.5px] border-ink rounded-full px-1.5 py-1 shadow-brut-sm">
           {NAV_LINKS.map((l) => (
             <a
               key={l.id}
               href={l.href}
-              className={`px-4 py-1.5 rounded-full text-sm font-semibold text-ink no-underline transition-colors ${
-                active === l.id ? 'bg-sun border border-ink' : 'hover:bg-white/60'
+              className={`px-5 py-1.5 rounded-full text-xs font-bold leading-none text-ink no-underline transition-colors flex items-center justify-center ${
+                active === l.id
+                  ? 'bg-brut-cyan border-2 border-ink'
+                  : 'border-2 border-transparent hover:bg-canvas/60'
               }`}
             >
               {l.label}
@@ -49,20 +56,20 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="hidden md:block">
+        {/* Right CTA (desktop only) */}
+        <div className="hidden md:flex justify-self-end">
           <a
-            href={WHATSAPP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="brut-btn bg-brut-cyan text-ink text-xs px-4 py-2 no-underline"
+            href="/#contact"
+            className="brut-btn bg-brut-cyan-bright text-ink text-xs leading-none uppercase px-5 py-3 no-underline"
           >
-            <span className="material-symbols-outlined text-base">chat</span> Message Us
+            Start a Project
           </a>
         </div>
 
+        {/* Hamburger button (mobile only) */}
         <div className="block md:hidden">
           <button
-            className="brut-btn bg-white px-3 py-2"
+            className="brut-btn bg-white px-3 py-2 text-ink"
             aria-label="Toggle menu"
             onClick={() => setOpen((o) => !o)}
           >
@@ -71,6 +78,7 @@ export default function Header() {
         </div>
       </div>
 
+      {/* Mobile menu dropdown */}
       {open && (
         <div className="md:hidden mx-5 mt-3 brut-card p-4 flex flex-col gap-2">
           {NAV_LINKS.map((l) => (
@@ -78,18 +86,17 @@ export default function Header() {
               key={l.id}
               href={l.href}
               onClick={() => setOpen(false)}
-              className="font-semibold text-ink no-underline py-2 border-b border-ink/10"
+              className="font-bold text-ink no-underline py-2 border-b border-ink/10"
             >
               {l.label}
             </a>
           ))}
           <a
-            href={WHATSAPP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="brut-btn bg-brut-cyan text-ink text-xs px-4 py-2 justify-center no-underline"
+            href="/#contact"
+            onClick={() => setOpen(false)}
+            className="brut-btn bg-brut-cyan-bright text-ink text-xs uppercase px-4 py-2.5 mt-1 justify-center no-underline"
           >
-            Message Us
+            Start a Project
           </a>
         </div>
       )}

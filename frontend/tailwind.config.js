@@ -17,15 +17,16 @@ module.exports = {
     extend: {
       boxShadow: {
         brut:      "4px 4px 0 #141414",
-        "brut-lg": "6px 6px 0 #141414",
+        "brut-lg": "7px 7px 0 #141414",
         "brut-sm": "2px 2px 0 #141414",
       },
       colors: {
-        "canvas": "#d9d9d9",
+        "canvas": "#FFE46B",
+        "grid-yellow": "#FFE46B",
         "ink":    "#141414",
-        "brut-cyan": "#12b5d9",
-        "brut-cyan-bright": "#17e6ff",
-        "sun":    "#ffc857",
+        "brut-cyan": "#19C4EB",
+        "brut-cyan-bright": "#1CE3FF",
+        "sun":    "#FFC857",
         "primary":                "#70d4ef",
         "primary-teal":           "#0b8da6",
         "primary-teal-dim":       "#00687b",
