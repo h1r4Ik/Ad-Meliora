@@ -1,403 +1,704 @@
 'use client';
-import React, { useRef, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import {
-  motion,
-  useScroll,
-  useTransform,
-  useInView,
-} from 'framer-motion';
+import { motion } from 'framer-motion';
 import Footer from '../components/footer';
-import { FadeUp } from '../functions/fadeup';
-import { StaggerContainer } from '../functions/staggercontainer';
 import Chatbot from '../components/chatbot';
-import Splash from '../components/splash';
+import { WHATSAPP_URL } from '../components/header';
+import { FadeUp } from '../functions/fadeup';
 
-/* ── Stagger children wrapper ── */
-
-
-const cardVariant = {
-  hidden: { opacity: 0, y: 40 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
+/* Swap these paths when the individual mascot poses are added to /public/mascots */
+const MASCOT = {
+  wave: '/robot-mascot.png',
+  laptop: '/robot-mascot.png',
+  think: '/robot-mascot.png',
+  sit: '/robot-mascot.png',
+  stand: '/robot-mascot.png',
+  jump: '/robot-mascot.png',
 };
 
-/* ─── Data ─────────────────────────────────────────── */
+const MARQUEE = [
+  'AI WORKFLOWS',
+  'CUSTOM LLM APPS',
+  'NEXT-GEN AUTOMATIONS',
+  'HIGH-CONVERTING LANDING PAGES',
+  'PROTOTYPE TO PROD IN 7 DAYS',
+  'FAST EXECUTION',
+];
+
 const SERVICES = [
   {
-    step: '01',
-    title: 'Consult & Align',
-    desc: 'Understanding your exact business model, pain points, and objectives to build a clear transformation roadmap.',
-    accent: false,
+    icon: 'globe',
+    title: 'WEB PORTAL',
+    items: ['Custom Website', 'Client Dashboards', 'Internal Tools'],
   },
   {
-    step: '02',
-    title: 'Build & Architect',
-    desc: 'Crafting bespoke intelligent systems and automation pipelines engineered for reliability and long-term expansion.',
-    accent: true,
+    icon: 'headset',
+    title: 'SUPPORT ASSISTANTS',
+    items: ['Voice Concierge', 'Smart Booking', '24/7 Chat & DM care'],
   },
   {
-    step: '03',
-    title: 'Integrate & Scale',
-    desc: 'Deploying solutions smoothly into your workflow with active monitoring to drive measurable scale and efficiency.',
-    accent: false,
+    icon: 'gear',
+    title: 'AUTOMATION',
+    items: ['Private Brain', 'Smart CRM', 'Workflow Autopilot'],
   },
 ];
 
-/* ─── Page ─────────────────────────────────────────── */
-export default function Page() {
-  const [splashComplete, setSplashComplete] = useState(false);
-  const [showRobot, setShowRobot] = useState(false);
+const STEPS = [
+  {
+    n: 1,
+    title: 'BRIEF',
+    bubble: 'Got it!',
+    pose: 'sit',
+    doodle: 'sparkles',
+    desc: 'Tell us what you need. One quick WhatsApp voice note or message is enough to get moving. No 20-page scoping docs.',
+  },
+  {
+    n: 2,
+    title: 'BUILD',
+    bubble: 'Building...',
+    pose: 'stand',
+    doodle: 'swirls',
+    desc: 'Design, code, and AI wired together — with transparent staging links and live Loom updates along the way.',
+  },
+  {
+    n: 3,
+    title: 'LAUNCH',
+    bubble: 'We did it!',
+    pose: 'jump',
+    doodle: 'party',
+    desc: 'You go live with zero headaches. We stick around for post-launch speed tuning, conversions, and maintenance.',
+  },
+];
 
-  const heroRef = useRef(null);
-  const footerRef = useRef(null);
-  const footerInView = useInView(footerRef, { amount: 0.1 });
+const TEAM = [
+  {
+    initials: 'SS',
+    name: 'ANGEL',
+    role: 'Head of Design & Conversion Systems',
+    tilt: 'md:-rotate-[2.5deg] hover:rotate-0',
+  },
+  {
+    initials: 'SA',
+    name: 'DHAIRYA',
+    role: 'Head of Code, Next.js & AI Automations',
+    tilt: 'md:-rotate-[2.5deg] hover:rotate-0',
+  },
+  {
+    initials: 'SS',
+    name: 'RUDRA',
+    role: 'Head of Design & Conversion Systems',
+    tilt: 'md:-rotate-[1.5deg] hover:rotate-0',
+  },
+  {
+    initials: 'SA',
+    name: 'HARDIK',
+    role: 'Head of Code, Next.js & AI Automations',
+    tilt: 'md:-rotate-[0.5deg] hover:rotate-0',
+  },
+];
 
-  // Scroll animations for fixed/sticky mascot
-  const { scrollY } = useScroll();
-  // Centered at scroll 0 (translation 0), moves to left column (translation -30vw) at scroll 500
-  const robotX = useTransform(scrollY, [0, 500], ['0vw', '-30vw']);
-  const robotScale = useTransform(scrollY, [0, 500], [1.1, 0.82]);
-  
-  // Non-linear rotation to make the flat sides of the 2D image spin by instantly
-  const robotRotateY = useTransform(
-    scrollY,
-    [0, 150, 250, 350, 450, 500],
-    [0, 15, 165, 195, 345, 360]
-  );
+/* ─── Decorative SVG Helpers ─────────────────────────── */
+const Sparkle = ({ className = '', fill = '#FFFFFF' }) => (
+  <svg viewBox="0 0 28 28" className={className} aria-hidden="true">
+    <path
+      d="M14 2C14.5 9.5 18.5 13.5 26 14C18.5 14.5 14.5 18.5 14 26C13.5 18.5 9.5 14.5 2 14C9.5 13.5 13.5 9.5 14 2Z"
+      fill={fill}
+      stroke="#141414"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
 
-  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
-  const heroY = useTransform(scrollYProgress, [0, 1], ['0%', '20%']);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
-
-  const handleSplashComplete = () => {
-    setSplashComplete(true);
-    setTimeout(() => {
-      setShowRobot(true);
-    }, 200); // Quick trigger right as splash vanishes
-  };
-
+const ServiceIcon = ({ type }) => {
+  if (type === 'globe') {
+    return (
+      <svg viewBox="0 0 48 48" className="w-11 h-11 flex-shrink-0" fill="none" aria-hidden="true">
+        <circle cx="24" cy="24" r="19" stroke="#19A7CE" strokeWidth="2.6" />
+        <ellipse cx="24" cy="24" rx="9" ry="19" stroke="#19A7CE" strokeWidth="2.4" />
+        <path d="M6 19h36M6 29h36M24 5v38" stroke="#19A7CE" strokeWidth="2.2" />
+      </svg>
+    );
+  }
+  if (type === 'headset') {
+    return (
+      <svg viewBox="0 0 48 48" className="w-11 h-11 flex-shrink-0" fill="none" aria-hidden="true">
+        <path d="M10 26v-3a14 14 0 0 1 28 0v3" stroke="#19A7CE" strokeWidth="4" strokeLinecap="round" />
+        <rect x="6" y="22" width="8" height="14" rx="4" fill="#19A7CE" />
+        <rect x="34" y="22" width="8" height="14" rx="4" fill="#19A7CE" />
+        <path d="M36 35c0 5-5 7-11 7h-2" stroke="#19A7CE" strokeWidth="3" strokeLinecap="round" />
+      </svg>
+    );
+  }
   return (
-    <main className="overflow-x-hidden" style={{ background: '#0a0e10' }}>
-      {/* 3-Sec Splash Screen */}
-      {!splashComplete && <Splash onComplete={handleSplashComplete} />}
+    <svg viewBox="0 0 48 48" className="w-11 h-11 flex-shrink-0" fill="none" aria-hidden="true">
+      <path
+        d="M20.5 6h7l1.2 4.8a13.5 13.5 0 0 1 3.7 1.5l4.3-2.5 5 5-2.5 4.3a13.5 13.5 0 0 1 1.5 3.7L45 24v7l-4.8 1.2a13.5 13.5 0 0 1-1.5 3.7l2.5 4.3-5 5-4.3-2.5a13.5 13.5 0 0 1-3.7 1.5L27 48h-7l-1.2-4.8a13.5 13.5 0 0 1-3.7-1.5l-4.3 2.5-5-5 2.5-4.3a13.5 13.5 0 0 1-1.5-3.7L2 30v-7l4.8-1.2a13.5 13.5 0 0 1 1.5-3.7L5.8 13.8l5-5 4.3 2.5a13.5 13.5 0 0 1 3.7-1.5L20.5 6Z"
+        fill="#19A7CE"
+        transform="translate(0.5 -2) scale(0.96)"
+      />
+      <circle cx="23.5" cy="24" r="7" fill="#FFFFFF" />
+    </svg>
+  );
+};
+
+const ThoughtBubble = ({ text }) => (
+  <div className="pointer-events-none select-none z-20 absolute -top-6 -right-3 md:-right-4">
+    <div className="relative bg-white border-[2.5px] border-ink rounded-full px-4 py-2 shadow-[3px_3px_0_#141414]">
+      <span className="font-display text-sm md:text-base text-ink whitespace-nowrap leading-none">
+        {text}
+      </span>
+      {/* Little thought cloud trailing dots */}
+      <span className="absolute -bottom-2.5 left-5 w-3 h-3 rounded-full bg-white border-2 border-ink" />
+      <span className="absolute -bottom-[18px] left-3 w-2 h-2 rounded-full bg-white border-2 border-ink" />
+    </div>
+  </div>
+);
+
+const CurlyArrow = ({ className = '' }) => (
+  <svg
+    viewBox="0 0 56 46"
+    fill="none"
+    className={`hidden md:block pointer-events-none select-none ${className}`}
+    aria-hidden="true"
+  >
+    <path
+      d="M5 10C15 4 28 8 24 22C21 32 10 28 15 19C20 11 35 19 46 34"
+      stroke="#19C4EB"
+      strokeWidth="6"
+      strokeLinecap="round"
+    />
+    <path
+      d="M5 10C15 4 28 8 24 22C21 32 10 28 15 19C20 11 35 19 46 34"
+      stroke="#141414"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+    />
+    <path
+      d="M36 33L48 36L46 24"
+      stroke="#141414"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      fill="#19C4EB"
+    />
+  </svg>
+);
+
+const LightningBolt = ({ className = '' }) => (
+  <svg viewBox="0 0 64 92" className={className} aria-hidden="true">
+    <path
+      d="M38 4L8 50H30L22 88L56 38H34L38 4Z"
+      fill="#141414"
+      transform="translate(3,3)"
+    />
+    <path
+      d="M38 4L8 50H30L22 88L56 38H34L38 4Z"
+      fill="#1CE3FF"
+      stroke="#141414"
+      strokeWidth="3.5"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M35 16L18 44H29L25 66"
+      stroke="#FFFFFF"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      fill="none"
+    />
+  </svg>
+);
+
+const StarburstBadge = ({ className = '' }) => (
+  <div className={`relative w-24 h-24 md:w-28 md:h-28 flex items-center justify-center ${className}`}>
+    <svg viewBox="0 0 120 120" className="w-full h-full drop-shadow-[3px_3px_0_#141414]" aria-hidden="true">
+      <polygon
+        points="60,4 71,21 90,12 91,32 111,32 101,50 116,64 98,74 104,94 84,93 78,113 60,101 42,113 36,93 16,94 22,74 4,64 19,50 9,32 29,32 30,12 49,21"
+        fill="#FFE055"
+        stroke="#141414"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+    </svg>
+    <span className="absolute font-brut font-extrabold text-[11px] md:text-xs uppercase leading-tight text-center text-ink rotate-[4deg]">
+      LET&apos;S
+      <br />
+      TALK
+    </span>
+  </div>
+);
+
+/* ─── Mini Client UI Previews (swap for real screenshots later) ─── */
+const ThrillHikersPreview = () => (
+  <div className="relative flex-1 bg-white overflow-hidden flex flex-col">
+    {/* Mountain hero banner */}
+    <div className="relative flex-1 min-h-[175px] bg-gradient-to-b from-slate-400 via-slate-500 to-slate-800 p-4 flex flex-col justify-between overflow-hidden">
+      {/* Stylized mountain silhouettes */}
+      <svg viewBox="0 0 400 220" preserveAspectRatio="none" className="absolute inset-0 w-full h-full" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#94a3b8" />
+            <stop offset="100%" stopColor="#cbd5e1" />
+          </linearGradient>
+        </defs>
+        <rect width="400" height="220" fill="url(#sky)" />
+        <polygon points="0,220 75,85 155,190 225,55 320,175 400,70 400,220" fill="#475569" />
+        <polygon points="225,55 190,115 215,112 225,130 245,108 265,118" fill="#f8fafc" opacity="0.9" />
+        <polygon points="75,85 52,132 70,126 84,142 102,126" fill="#f8fafc" opacity="0.85" />
+        <polygon points="0,220 130,145 270,220" fill="#334155" />
+        <polygon points="180,220 315,135 400,190 400,220" fill="#1e293b" />
+        <circle cx="295" cy="145" r="7" fill="#ea580c" />
+      </svg>
+      <div className="relative z-10 max-w-[65%]">
+        <p className="font-brut font-extrabold text-xl md:text-2xl leading-[0.95] text-ink">
+          ASCEND
+          <br />
+          EVERYTHING.
+        </p>
+        <span className="inline-block mt-2 bg-orange-500 text-white text-[9px] font-bold uppercase px-2 py-0.5 rounded-sm">
+          Shop the Peaks
+        </span>
+      </div>
+      {/* Vertical right accent stripe */}
+      <div className="absolute right-0 top-0 bottom-0 w-7 bg-orange-500/90 flex items-center justify-center">
+        <span className="text-[8px] font-bold tracking-widest text-white uppercase -rotate-90 whitespace-nowrap">
+          SEASON // PEAK 23
+        </span>
+      </div>
+    </div>
+    {/* Product row mock */}
+    <div className="grid grid-cols-4 gap-2 p-2.5 bg-white border-t border-ink/15">
+      <div className="bg-slate-900 rounded-sm p-1.5 flex flex-col justify-end h-16">
+        <span className="text-[7px] font-bold text-orange-400 leading-tight uppercase">
+          Alpine
+          <br />
+          Essentials
+        </span>
+      </div>
+      {['bg-orange-500', 'bg-slate-800', 'bg-stone-700'].map((c, idx) => (
+        <div key={idx} className="bg-stone-100 rounded-sm p-1 flex flex-col items-center justify-between h-16">
+          <div className={`w-6 h-8 ${c} rounded-sm mt-1`} />
+          <div className="w-full h-1 bg-ink/20 rounded-full" />
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+const ClayGlazePreview = () => (
+  <div className="relative h-32 md:h-36 bg-gradient-to-br from-[#EFE6DA] via-[#E5D7C6] to-[#D4BDA4] p-3 flex items-center justify-between gap-3 overflow-hidden">
+    <div className="flex-1 min-w-0">
+      <p className="text-[8px] font-bold tracking-widest uppercase text-stone-600">Ad Meliora —</p>
+      <p className="font-body text-sm md:text-base font-bold text-stone-800 leading-tight">
+        CERAMIC STUDIO
+      </p>
+      <div className="mt-2 bg-[#A37B5C]/90 rounded-sm p-2 flex items-end justify-around h-14">
+        <div className="w-4 h-7 rounded-t-full bg-[#E9DDD0]" />
+        <div className="w-5 h-9 rounded-t-full bg-[#C28258]" />
+        <div className="w-3.5 h-6 rounded-t-full bg-[#8D5538]" />
+        <div className="w-4 h-8 rounded-t-full bg-[#DFCFC0]" />
+      </div>
+    </div>
+    <div className="w-16 h-full hidden sm:flex flex-col items-center justify-center gap-1.5 opacity-90">
+      <div className="w-10 h-10 rounded-full bg-[#B76E4A] border border-stone-700/20 shadow-inner" />
+      <div className="w-12 h-3 rounded-full bg-[#E4D5C7]" />
+    </div>
+  </div>
+);
+
+const ProjectCard = ({ tag, title, children, tall = false, className = '' }) => (
+  <div className={`brut-card overflow-hidden flex flex-col ${tall ? 'h-full' : ''} ${className}`}>
+    <div className="flex items-center justify-between gap-2 px-3 py-2 border-b-[2.5px] border-ink bg-white">
+      <span className="text-[9px] font-extrabold uppercase tracking-wide text-primary-teal truncate">
+        Selected work — no fluff, just numbers
+      </span>
+      <span className="bg-brut-cyan-bright text-ink border-2 border-ink rounded px-1.5 py-0.5 text-[9px] font-extrabold uppercase whitespace-nowrap">
+        {tag}
+      </span>
+    </div>
+    {children}
+    <div className="flex items-center justify-between px-4 py-3 border-t-[2.5px] border-ink bg-white">
+      <h3 className="font-brut font-extrabold uppercase text-base md:text-lg text-ink tracking-tight">
+        {title}
+      </h3>
+      <span className="w-9 h-9 rounded-full border-2 border-ink bg-[#FBF3E4] shadow-[2px_2px_0_#141414] flex items-center justify-center text-lg font-bold flex-shrink-0">
+        ↗
+      </span>
+    </div>
+  </div>
+);
+
+/* ─── Helpers ─────────────────────────────────────────── */
+const Mascot = ({ pose, className = '', priority = false }) => (
+  <div className={`relative ${className}`}>
+    <Image
+      src={MASCOT[pose]}
+      alt="Ad Meliora robot mascot"
+      fill
+      sizes="(max-width: 768px) 80vw, 40vw"
+      priority={priority}
+      className="object-contain sticker"
+    />
+  </div>
+);
+
+const IconBtn = ({ icon, label }) => (
+  <button
+    type="button"
+    aria-label={label}
+    className="w-8 h-8 rounded-full border-2 border-ink bg-white shadow-[1.5px_1.5px_0_#141414] flex items-center justify-center text-ink hover:bg-brut-cyan transition-colors flex-shrink-0"
+  >
+    <span className="material-symbols-outlined text-base">{icon}</span>
+  </button>
+);
+
+export default function Page() {
+  return (
+    <main className="brut-page overflow-x-hidden relative">
+      {/* Animated drifting graph-paper grid background */}
+      <div className="brut-grid-bg" aria-hidden="true" />
 
       <Chatbot />
 
-      {/* Sticky Robot (Desktop only) */}
-      {showRobot && (
-        <motion.div
-          style={{ x: robotX, perspective: 1200 }}
-          animate={{ opacity: footerInView ? 0 : 1 }}
-          transition={{ duration: 0.3 }}
-          className="hidden md:flex fixed left-0 top-0 w-screen h-screen pointer-events-none z-30 items-center justify-center"
-        >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.4, y: 80 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            style={{
-              scale: robotScale,
-              rotateY: robotRotateY,
-              transformStyle: 'preserve-3d',
-            }}
-            transition={{ type: 'spring', stiffness: 75, damping: 14 }}
-            className="relative w-[32vw] h-[32vw] max-w-[450px] max-h-[450px]"
-          >
-            {/* Nested floating/swaying loop to animate the mascot with a wavy 3D gesture */}
-            <motion.div
-              animate={{
-                y: [0, -12, 0],
-                rotateZ: [0, -2.5, 2.5, 0],
-              }}
-              transition={{
-                duration: 5,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
-              style={{ transformStyle: 'preserve-3d' }}
-              className="w-full h-full relative"
-            >
-              {/* Front Face (Original Mascot) */}
-              <div
-                style={{
-                  backfaceVisibility: 'hidden',
-                  WebkitBackfaceVisibility: 'hidden',
-                  position: 'absolute',
-                  inset: 0,
-                }}
-              >
-                <Image
-                  src="/robot-mascot.png"
-                  alt="Robot mascot front"
-                  fill
-                  sizes="(max-width: 768px) 100vw, 34vw"
-                  priority
-                  className="object-contain drop-shadow-[0_0_28px_rgba(11,141,166,0.35)]"
-                />
-              </div>
-
-              {/* Back Face (Backside Mascot) */}
-              <div
-                style={{
-                  backfaceVisibility: 'hidden',
-                  WebkitBackfaceVisibility: 'hidden',
-                  transform: 'rotateY(180deg)',
-                  position: 'absolute',
-                  inset: 0,
-                }}
-              >
-                <Image
-                  src="/mascot_backside.png"
-                  alt="Robot mascot back"
-                  fill
-                  sizes="(max-width: 768px) 100vw, 34vw"
-                  priority
-                  className="object-contain drop-shadow-[0_0_28px_rgba(11,141,166,0.35)]"
-                />
-              </div>
-            </motion.div>
-          </motion.div>
-        </motion.div>
-      )}
-
-      {/* Hero Section */}
-      <section
-        ref={heroRef}
-        className="relative min-h-screen flex flex-col items-center justify-center text-center px-5 sm:px-8 overflow-hidden pt-28 pb-16"
-      >
-        {/* Grid background */}
-        <div className="grid-bg absolute inset-0 pointer-events-none" />
-
-        {/* Ambient glows */}
-        <div className="teal-glow absolute -top-32 -left-32 w-[600px] h-[600px] opacity-30 pointer-events-none" />
-        <div className="gold-glow absolute top-1/2 right-0 w-[500px] h-[500px] opacity-20 pointer-events-none" />
-        <div className="teal-glow absolute bottom-0 left-1/2 -translate-x-1/2 w-[900px] h-[300px] opacity-10 pointer-events-none" />
-
-        {/* Responsive Content Container */}
-        <motion.div
-          style={{ y: heroY, opacity: heroOpacity }}
-          className="relative z-10 w-full max-w-[1400px] mx-auto pt-24 px-6 sm:px-12 flex flex-col items-center justify-center min-h-[70vh]"
-        >
-          {/* Symmetrical Columns: Left Cards - Robot Space - Right Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-4 items-center w-full">
-            
-            {/* Left Column: Floating Service Cards */}
-            <div className="col-span-1 md:col-span-5 hidden md:flex flex-col gap-10 text-right items-end pr-10">
-              {[
-                { title: 'Custom AI Solutions', desc: 'Tailored models aligned with your business context.' },
-                { title: 'Autonomous AI Agents', desc: 'Self-correcting workflows executing complex tasks.' },
-                { title: 'LLM & GenAI Integration', desc: 'Deploying state-of-the-art models inside your software.' }
-              ].map((card, idx) => (
-                <motion.div
-                  key={card.title}
-                  initial={{ opacity: 0, x: idx === 1 ? -78 : -30 }}
-                  animate={{ opacity: 1, x: idx === 1 ? -48 : 0 }}
-                  transition={{ duration: 0.6, delay: 0.15 + idx * 0.1, ease: 'easeOut' }}
-                  className="glass-card p-5 rounded-2xl border border-white/5 flex flex-col text-right gap-1 hover:border-primary-teal/20 transition-all duration-300 w-full max-w-[360px]"
-                  style={{ background: 'rgba(17, 22, 25, 0.45)' }}
-                >
-                  <span className="font-display text-[15px] text-on-surface font-semibold">{card.title}</span>
-                  <span className="font-body text-[12px] text-on-surface-variant mt-0.5 leading-normal">{card.desc}</span>
-                </motion.div>
-              ))}
-            </div>
-
-            {/* Middle Column: Robot Mascot (Placeholder space on desktop, inline image on mobile) */}
-            <div className="col-span-1 md:col-span-2 flex justify-center items-center h-[260px] sm:h-[300px] md:h-[350px]">
-              {/* Inline Robot Mascot for Mobile only */}
-              {showRobot && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.5, y: 50 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  transition={{ type: 'spring', stiffness: 75, damping: 14 }}
-                  className="block md:hidden relative w-[220px] h-[220px]"
-                >
-                  <Image
-                    src="/robot-mascot.png"
-                    alt="Robot mascot"
-                    fill
-                    sizes="220px"
-                    priority
-                    className="object-contain drop-shadow-[0_0_20px_rgba(11,141,166,0.35)]"
-                  />
-                </motion.div>
-              )}
-            </div>
-
-            {/* Right Column: Floating Service Cards */}
-            <div className="col-span-1 md:col-span-5 hidden md:flex flex-col gap-10 text-left items-start pl-10">
-              {[
-                { title: 'Tech Consulting & Strategy', desc: 'Navigating adoption surface with structured roadmaps.' },
-                { title: 'Data Intelligence & Analytics', desc: 'Mining business velocity out of raw database inputs.' },
-                { title: 'Full-Stack Development', desc: 'Engineering robust software to back integration layers.' }
-              ].map((card, idx) => (
-                <motion.div
-                  key={card.title}
-                  initial={{ opacity: 0, x: idx === 1 ? 78 : 30 }}
-                  animate={{ opacity: 1, x: idx === 1 ? 48 : 0 }}
-                  transition={{ duration: 0.6, delay: 0.15 + idx * 0.1, ease: 'easeOut' }}
-                  className="glass-card p-5 rounded-2xl border border-white/5 flex flex-col text-left gap-1 hover:border-primary-teal/20 transition-all duration-300 w-full max-w-[360px]"
-                  style={{ background: 'rgba(17, 22, 25, 0.45)' }}
-                >
-                  <span className="font-display text-[15px] text-on-surface font-semibold">{card.title}</span>
-                  <span className="font-body text-[12px] text-on-surface-variant mt-0.5 leading-normal">{card.desc}</span>
-                </motion.div>
-              ))}
-            </div>
-
-            {/* Mobile Stack of Cards */}
-            <div className="col-span-1 md:hidden flex flex-col gap-4 mt-6 w-full max-w-sm mx-auto">
-              {[
-                { title: 'Custom AI Solutions', label: 'Custom AI' },
-                { title: 'Autonomous AI Agents', label: 'Agents' },
-                { title: 'LLM & GenAI Integration', label: 'GenAI' },
-                { title: 'Tech Consulting & Strategy', label: 'Consulting' },
-                { title: 'Data Intelligence & Analytics', label: 'Data' },
-                { title: 'Full-Stack Development', label: 'Development' }
-              ].map((card) => (
-                <div
-                  key={card.title}
-                  className="glass-card p-4 rounded-xl border border-white/5 flex justify-between items-center text-left"
-                >
-                  <span className="font-display text-[13.5px] text-on-surface font-semibold">{card.title}</span>
-                  <span className="hud-chip" style={{ fontSize: '6px', padding: '0.12rem 0.4rem' }}>{card.label}</span>
-                </div>
-              ))}
-            </div>
-
-          </div>
-        </motion.div>
-      </section>
-
-      {/* Process (Automation Pipeline) */}
-      <section
-        id="solutions"
-        className="py-24 sm:py-28 md:py-32 lg:py-36 px-5 sm:px-8 md:px-12 md:pl-[40vw] max-w-[1400px] mx-auto relative"
-      >
-        {/* Section glow */}
-        <div className="teal-glow hidden lg:block absolute top-1/2 -right-48 w-[500px] h-[500px] -z-10 opacity-25 pointer-events-none" />
-
-        {/* Section header */}
-        <FadeUp className="text-center md:text-left mb-14 sm:mb-18 md:mb-20 space-y-4 sm:space-y-5">
-          <div className="hud-chip">The Automation Pipeline</div>
-          <h2 className="font-display font-normal text-on-surface"
-            style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', lineHeight: '1.1' }}>
-            From Signal to Scale
-          </h2>
-          <p className="font-body text-on-surface-variant leading-relaxed max-w-lg"
-            style={{ fontSize: 'clamp(0.95rem, 1.8vw, 1.125rem)' }}>
-            A proven three-phase methodology built for speed, precision, and lasting ROI.
-          </p>
-        </FadeUp>
-
-        {/* Cards */}
-        <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-6 md:max-w-3xl">
-          {SERVICES.map((svc) => (
-            <motion.div
-              key={svc.title}
-              variants={cardVariant}
-              className="glass-card group relative overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] p-7 sm:p-8 md:p-9 flex flex-col text-left"
-              style={svc.accent ? { background: 'rgba(11,141,166,0.04)', borderColor: 'rgba(11,141,166,0.18)' } : {}}
-            >
-              {/* Top accent glow */}
-              <div
-                className="absolute -top-12 -right-12 w-40 h-40 rounded-full pointer-events-none"
-                style={{ background: `radial-gradient(circle, ${svc.accent ? 'rgba(11,141,166,0.18)' : 'rgba(11,141,166,0.09)'} 0%, transparent 70%)` }}
-              />
-
-              {/* Step indicator and Popular badge */}
-              <div className="flex justify-between items-start mb-4">
-                <span className="font-label text-primary-teal font-semibold tracking-wider text-xs sm:text-sm border border-primary-teal/20 rounded-full px-3 py-1 bg-[#0a0e10]/60">
-                  Step {svc.step}
+      <div className="relative z-10 max-w-[1680px] mx-auto px-5 md:px-8 lg:px-10">
+        {/* ── Hero ── */}
+        <section className="pt-28 md:pt-32 pb-14 md:pb-16 grid md:grid-cols-2 gap-8 items-center min-h-[600px]">
+          <div>
+            <h1 className="font-display text-white hero-text-shadow text-5xl sm:text-6xl lg:text-[68px] xl:text-[78px] leading-[1.06] tracking-tight">
+              Uncover Hidden
+              <span className="block my-1.5">
+                <span className="inline-block bg-[#1B2226] text-brut-cyan-bright italic px-4 py-1 rounded-xl shadow-[4px_4px_0_rgba(20,20,20,0.35)]">
+                  Inefficiencies
                 </span>
-                {svc.accent && (
-                  <div className="hud-chip animate-pulse" style={{ fontSize: '8px', padding: '0.18rem 0.6rem' }}>
-                    <span className="w-1 h-1 rounded-full bg-primary-teal flex-shrink-0"
-                      style={{ boxShadow: '0 0 4px #0b8da6' }} />
-                    Active Phase
-                  </div>
-                )}
-              </div>
+              </span>
+              And Maximize
+              <br />
+              Productivity
+            </h1>
 
-              <h3 className="font-display font-normal text-on-surface mb-3 text-xl sm:text-2xl">
-                {svc.title}
-              </h3>
-              <p className="font-body text-on-surface-variant leading-relaxed flex-grow text-md">
-                {svc.desc}
+            <p className="mt-6 max-w-md font-body text-sm md:text-[15px] font-semibold leading-relaxed text-ink">
+              Get clarity on your AI potential. We bridge the gap between complex data and actionable automation with zero disruption to your stack.
+            </p>
+
+            <div className="mt-7 flex flex-wrap gap-3.5">
+              <a
+                href="#contact"
+                className="brut-btn-rect bg-brut-cyan-bright text-white hero-text-shadow text-xs md:text-sm px-5 py-2.5 no-underline"
+              >
+                start a project
+              </a>
+              <Link
+                href="/book-consultation"
+                className="brut-btn-rect bg-white text-ink text-xs md:text-sm px-5 py-2.5 no-underline"
+              >
+                book a call
+              </Link>
+            </div>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6 }}
+            className="brut-bob"
+          >
+            <Mascot pose="wave" priority className="w-full h-[350px] md:h-[520px] xl:h-[580px]" />
+          </motion.div>
+        </section>
+      </div>
+
+      {/* ── Marquee Ticker Strip ── */}
+      <div className="relative z-10 bg-[#111518] border-y-[2.5px] border-ink overflow-hidden py-3">
+        <div className="brut-marquee flex w-max gap-10 whitespace-nowrap">
+          {[...MARQUEE, ...MARQUEE, ...MARQUEE, ...MARQUEE].map((m, i) => (
+            <span
+              key={i}
+              className="font-brut text-xs font-bold uppercase tracking-wider text-white flex items-center gap-3"
+            >
+              <span className="text-brut-cyan-bright text-sm leading-none">✦</span>
+              {m}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="relative z-10 max-w-[1680px] mx-auto px-5 md:px-8 lg:px-10">
+        {/* ── What We Do (RIGHT OPTION: icon cards + Pick Your Superpower) ── */}
+        <section id="what-we-do" className="pt-20 pb-16 scroll-mt-8 relative">
+          <Sparkle className="w-6 h-6 absolute top-14 right-2 hidden sm:block" fill="#FFE055" />
+
+          <FadeUp>
+            <h2 className="font-display text-4xl md:text-5xl text-ink leading-none">
+              what we do
+            </h2>
+            <div className="mt-3">
+              <span className="inline-block bg-brut-cyan-bright text-white hero-text-shadow border-2 border-ink rounded-full px-4 py-1 text-[11px] font-extrabold uppercase tracking-wide shadow-[2px_2px_0_#141414]">
+                Pick Your Superpower
+              </span>
+            </div>
+          </FadeUp>
+
+          <div className="mt-8 grid md:grid-cols-2 gap-10 items-center">
+            {/* Left laptop mascot with floating sparkles */}
+            <div className="relative flex items-center justify-center">
+              <Sparkle className="w-5 h-5 absolute top-8 left-4" fill="#FFE46B" />
+              <Sparkle className="w-4 h-4 absolute top-14 left-12" fill="#FFFFFF" />
+              <Sparkle className="w-7 h-7 absolute bottom-16 right-4" fill="#FFE055" />
+              <Mascot pose="laptop" className="w-full h-[320px] md:h-[420px]" />
+            </div>
+
+            {/* Right icon cards */}
+            <div className="flex flex-col gap-5">
+              {SERVICES.map((s, i) => (
+                <FadeUp key={s.title} delay={i * 0.1}>
+                  <div className="brut-card p-5 md:px-6 md:py-5">
+                    <div className="flex items-center gap-3.5">
+                      <ServiceIcon type={s.icon} />
+                      <h3 className="font-brut font-extrabold uppercase text-base md:text-lg text-ink tracking-tight">
+                        {s.title}
+                      </h3>
+                    </div>
+                    <ul className="mt-3 space-y-1 pl-4 list-disc font-body text-xs md:text-sm font-semibold text-ink/90">
+                      {s.items.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </FadeUp>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── What We Did For Clients (Asymmetric Showcase) ── */}
+        <section id="work" className="py-16 scroll-mt-8">
+          <FadeUp>
+            <h2 className="font-display text-4xl md:text-5xl text-ink leading-none">
+              what we did for clients
+            </h2>
+          </FadeUp>
+
+          <div className="mt-8 flex md:grid md:grid-flow-col md:auto-cols-[minmax(340px,42%)] xl:auto-cols-[minmax(400px,38%)] gap-6 overflow-x-auto no-scrollbar pb-4 flex-col md:flex-row">
+            {/* Tall card 1 */}
+            <FadeUp delay={0.05} className="w-full md:h-full">
+              <ProjectCard tag="E-Commerce" title="Thrill Hikers" tall>
+                <ThrillHikersPreview />
+              </ProjectCard>
+            </FadeUp>
+
+            {/* Middle stacked pair */}
+            <div className="flex flex-col gap-6 w-full">
+              <FadeUp delay={0.1}>
+                <ProjectCard tag="DTC Artisan" title="Clay & Glaze">
+                  <ClayGlazePreview />
+                </ProjectCard>
+              </FadeUp>
+              <FadeUp delay={0.15}>
+                <ProjectCard tag="DTC Artisan" title="Clay & Glaze">
+                  <ClayGlazePreview />
+                </ProjectCard>
+              </FadeUp>
+            </div>
+
+            {/* Tall card 3 (peeks off right edge on desktop like mockup) */}
+            <FadeUp delay={0.2} className="hidden md:block md:h-full">
+              <ProjectCard tag="E-Commerce" title="Thrill Hikers" tall>
+                <ThrillHikersPreview />
+              </ProjectCard>
+            </FadeUp>
+          </div>
+        </section>
+
+        {/* ── How We Do (RIGHT OPTION: speech bubbles, curly arrows, party hat) ── */}
+        <section id="process" className="py-16 scroll-mt-8">
+          <FadeUp>
+            <h2 className="font-display text-4xl md:text-5xl text-ink leading-none">
+              How we do
+            </h2>
+          </FadeUp>
+
+          <div className="mt-14 relative grid md:grid-cols-3 gap-10 md:gap-9 items-stretch">
+            {/* Curly hand-drawn arrows connecting steps on desktop */}
+            <CurlyArrow className="w-12 h-10 absolute top-[26%] left-[31.2%] z-20" />
+            <CurlyArrow className="w-12 h-10 absolute top-[62%] left-[65%] z-20" />
+
+            {STEPS.map((s, i) => (
+              <FadeUp key={s.n} delay={i * 0.1} className="relative h-full">
+                <ThoughtBubble text={s.bubble} />
+
+                <div className="brut-card p-5 pt-6 h-full flex flex-col relative overflow-visible">
+                  <div className="flex items-center gap-3 pr-14">
+                    <span className="w-8 h-8 rounded-full bg-brut-cyan-bright border-2 border-ink flex items-center justify-center font-brut font-extrabold text-sm text-ink flex-shrink-0">
+                      {s.n}
+                    </span>
+                    <h3 className="font-brut font-extrabold uppercase text-base text-ink">
+                      {s.title}
+                    </h3>
+                  </div>
+
+                  <p className="mt-3 font-body text-xs md:text-[13px] leading-relaxed text-ink/85">
+                    {s.desc}
+                  </p>
+
+                  {/* Mascot + step-specific playful doodles */}
+                  <div className="relative w-full h-48 md:h-52 mt-auto pt-4 flex items-end justify-center">
+                    {s.doodle === 'sparkles' && (
+                      <>
+                        <Sparkle className="w-5 h-5 absolute bottom-24 right-5" fill="#FFFFFF" />
+                        <Sparkle className="w-3.5 h-3.5 absolute bottom-12 left-6" fill="#FFE055" />
+                        <Sparkle className="w-4 h-4 absolute top-6 left-10" fill="#1CE3FF" />
+                      </>
+                    )}
+                    {s.doodle === 'swirls' && (
+                      <>
+                        <svg viewBox="0 0 30 30" className="w-6 h-6 absolute top-10 left-5" fill="none" aria-hidden="true">
+                          <path d="M8 24c0-6 12-4 12-10S8 12 8 6" stroke="#141414" strokeWidth="2.2" strokeLinecap="round" />
+                        </svg>
+                        <svg viewBox="0 0 30 30" className="w-6 h-6 absolute top-12 right-5" fill="none" aria-hidden="true">
+                          <path d="M22 24c0-6-12-4-12-10s12-2 12-8" stroke="#141414" strokeWidth="2.2" strokeLinecap="round" />
+                        </svg>
+                        <Sparkle className="w-4 h-4 absolute bottom-16 right-8" fill="#1CE3FF" />
+                        <Sparkle className="w-3.5 h-3.5 absolute bottom-20 left-8" fill="#FFE055" />
+                      </>
+                    )}
+                    {s.doodle === 'party' && (
+                      <>
+                        {/* Cute party hat sitting above the mascot */}
+                        <svg
+                          viewBox="0 0 40 44"
+                          className="w-9 h-10 absolute top-0 left-1/2 -translate-x-1/2 z-10 rotate-[-8deg]"
+                          aria-hidden="true"
+                        >
+                          <polygon points="20,6 6,40 34,40" fill="#19C4EB" stroke="#141414" strokeWidth="2.5" strokeLinejoin="round" />
+                          <path d="M12 28L28 24M9 36L31 32" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
+                          <circle cx="20" cy="6" r="4" fill="#FFE055" stroke="#141414" strokeWidth="2" />
+                        </svg>
+                        <Sparkle className="w-4 h-4 absolute top-8 right-6" fill="#FFE055" />
+                        <Sparkle className="w-4 h-4 absolute bottom-16 left-5" fill="#1CE3FF" />
+                        <span className="w-2 h-2 rounded-full bg-brut-cyan border border-ink absolute top-16 left-7" />
+                        <span className="w-2 h-2 rounded-full bg-sun border border-ink absolute bottom-24 right-7" />
+                      </>
+                    )}
+                    <Mascot pose={s.pose} className="w-full h-44 md:h-48" />
+                  </div>
+                </div>
+              </FadeUp>
+            ))}
+          </div>
+        </section>
+
+        {/* ── Minds behind the mission (RIGHT OPTION: tilted cards + loops + peeking mascot) ── */}
+        <section id="dms" className="py-16 scroll-mt-8">
+          <FadeUp>
+            <h2 className="font-display text-4xl md:text-5xl text-ink leading-none">
+              Minds behind the mission
+            </h2>
+          </FadeUp>
+
+          <div className="mt-10 relative">
+            {/* Dashed curly connector lines weaving behind cards */}
+            <svg
+              viewBox="0 0 900 220"
+              className="hidden md:block absolute inset-0 w-full h-full pointer-events-none select-none z-0"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M120 110 C220 20, 360 190, 455 110 C550 30, 680 180, 790 95"
+                stroke="#141414"
+                strokeWidth="2"
+                strokeDasharray="6 6"
+                opacity="0.55"
+              />
+              <path
+                d="M250 185 C330 220, 410 155, 450 110 C490 65, 590 10, 680 40"
+                stroke="#141414"
+                strokeWidth="1.8"
+                strokeDasharray="5 6"
+                opacity="0.45"
+              />
+            </svg>
+
+            {/* Tiny peeking mascot in the middle gap */}
+            <div className="hidden md:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none w-16 h-16 rotate-[-12deg]">
+              <Mascot pose="wave" className="w-full h-full" />
+            </div>
+
+            <div className="relative z-10 grid md:grid-cols-2 gap-6 md:gap-x-12 md:gap-y-7">
+              {TEAM.map((t, i) => (
+                <FadeUp key={t.name} delay={i * 0.08}>
+                  <div className={`brut-card-tilt p-4 md:px-5 md:py-4 flex items-center gap-3.5 ${t.tilt}`}>
+                    <span className="bg-brut-cyan-bright w-11 h-11 rounded-full border-2 border-ink shadow-[2px_2px_0_#141414] flex items-center justify-center font-brut font-extrabold text-sm text-ink flex-shrink-0">
+                      {t.initials}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-brut font-extrabold uppercase text-base leading-tight text-ink">
+                        {t.name}
+                      </h3>
+                      <p className="text-[11px] font-semibold text-ink/75 truncate">
+                        {t.role}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <IconBtn icon="photo_camera" label={`${t.name} Instagram`} />
+                      <IconBtn icon="share" label={`Share ${t.name}`} />
+                    </div>
+                  </div>
+                </FadeUp>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── Bottom CTA (RIGHT OPTION: tilted white card + starburst + lightning bolt) ── */}
+        <section id="contact" className="py-16 md:py-24 grid md:grid-cols-2 gap-10 md:gap-8 items-center scroll-mt-8">
+          {/* Left thinking robot with sparkles + lightning bolt */}
+          <div className="relative flex items-center justify-center">
+            <Sparkle className="w-6 h-6 absolute top-10 right-14" fill="#1CE3FF" />
+            <Sparkle className="w-4 h-4 absolute top-24 right-8" fill="#FFE055" />
+            <LightningBolt className="w-14 h-20 absolute bottom-4 left-4 md:left-10 z-20 -rotate-6" />
+            <Mascot pose="think" className="w-full h-[350px] md:h-[460px]" />
+          </div>
+
+          {/* Right tilted brutalist CTA card */}
+          <FadeUp className="relative max-w-lg mx-auto md:mx-0 w-full">
+            <Sparkle className="w-6 h-6 absolute -right-5 top-1/2 hidden sm:block" fill="#FFFFFF" />
+            <Sparkle className="w-4 h-4 absolute -right-2 top-[58%] hidden sm:block" fill="#FFE055" />
+
+            <div className="relative bg-white border-[3px] border-ink shadow-[8px_8px_0_#141414] rounded-sm p-8 md:p-10 pb-12 md:rotate-[2.5deg]">
+              {/* Starburst sticker */}
+              <StarburstBadge className="absolute -top-10 -right-6 md:-top-12 md:-right-10 z-20" />
+
+              <h2 className="font-display uppercase text-brut-cyan-bright text-4xl sm:text-5xl lg:text-[52px] leading-[0.98] tracking-tight">
+                GOT A PROBLEM?
+                <br />
+                LET&apos;S BUILD IT.
+              </h2>
+
+              <p className="mt-5 font-body text-sm md:text-[15px] font-semibold leading-relaxed text-ink max-w-sm">
+                We bridge the gap between complex data and actionable automation. At Ad Meliora, we engineer custom AI.
               </p>
 
-              {/* Bottom bar */}
-              <div className="card-bar" style={svc.accent ? { background: 'rgba(11,141,166,0.55)' } : {}} />
-            </motion.div>
-          ))}
-        </StaggerContainer>
-      </section>
-
-      {/*About*/}
-      <section
-        id="about"
-        className="py-16 sm:py-20 md:py-24 px-5 sm:px-8 md:px-12 md:pl-[40vw]"
-      >
-        <div className="max-w-[1280px] md:max-w-3xl">
-          <FadeUp>
-            <div className="glass-card relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] p-10 sm:p-14 flex flex-col text-left">
-
-              {/* Background decoration */}
-              <div className="absolute inset-0 grid-bg opacity-40 pointer-events-none" />
-              <div className="teal-glow absolute -top-20 -right-20 w-72 h-72 opacity-40 pointer-events-none" />
-              <div className="gold-glow absolute -bottom-20 -left-20 w-64 h-64 opacity-30 pointer-events-none" />
-
-              <div className="relative z-10 flex flex-col gap-10">
-                {/* Left Column (Who We Are) */}
-                <div className="space-y-5 sm:space-y-6">
-                  <div className="hud-chip">Who We Are</div>
-
-                  <h2
-                    className="font-display font-normal text-on-surface leading-[1.1]"
-                    style={{ fontSize: 'clamp(1.8rem, 4vw, 2.8rem)' }}
-                  >
-                    We bridge the gap between complex data and <span className="gradient-text">actionable automation</span>.
-                  </h2>
-
-                  <p className="font-body text-on-surface-variant leading-relaxed text-md sm:text-base">
-                    At Ad Meliora, we engineer custom AI workflow pipelines, autonomous nodes, and integration systems designed to fit your unique operational architecture. We operate on a simple premise: technology should adapt to your business processes—not the other way around. By streamlining manual bottlenecks, we empower teams to reclaim valuable time and maximize productivity.
-                  </p>
-                </div>
-
-                {/* Right Column (CTA Card) */}
-                <div className="w-full flex justify-center">
-                  <div
-                    className="p-8 sm:p-10 rounded-[1.5rem] border text-center flex flex-col items-center gap-6 w-full"
-                    style={{
-                      background: 'rgba(10,14,16,0.5)',
-                      borderColor: 'rgba(62,72,76,0.18)'
-                    }}
-                  >
-                    <h3
-                      className="font-display font-normal text-on-surface leading-snug text-xl sm:text-2xl"
-                    >
-                      Ready to reclaim your time?
-                    </h3>
-                    <p className="font-body text-on-surface-variant leading-relaxed text-sm">
-                      Partner with us to deploy seamless intelligence into your stack with zero disruption.
-                    </p>
-                    <Link href="/book-consultation"
-                      className="btn-primary gap-2.5 px-7 py-4 sm:px-8 sm:py-4.5 text-[11px] sm:text-xs w-full">
-                      Contact Us
-                    </Link>
-                  </div>
-                </div>
+              {/* Overlapping CTA pill button */}
+              <div className="mt-7 md:mt-0 md:absolute md:-bottom-5 md:left-8">
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="brut-btn bg-brut-cyan-bright text-ink text-xs md:text-sm uppercase px-7 py-3 no-underline"
+                >
+                  <span className="material-symbols-outlined text-base">chat</span>
+                  Contact Us
+                </a>
               </div>
             </div>
           </FadeUp>
-        </div>
-      </section>
-
-      {/* Footer Wrapper for Ref detection */}
-      <div ref={footerRef}>
-        <Footer />
+        </section>
       </div>
 
+      <Footer />
     </main>
   );
 }

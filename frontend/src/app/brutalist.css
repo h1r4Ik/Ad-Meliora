@@ -1,0 +1,144 @@
+/* ─── Neo-brutalist yellow grid design system ─────────────────── */
+.brut-page {
+  background-color: #ffe46b;
+  color: #141414;
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+/* Smooth GPU-composited drifting graph-paper grid */
+.brut-grid-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.brut-grid-bg::before {
+  content: '';
+  position: absolute;
+  inset: -92px;
+  background-image:
+    linear-gradient(to right, rgba(201, 148, 0, 0.28) 1.5px, transparent 1.5px),
+    linear-gradient(to bottom, rgba(201, 148, 0, 0.28) 1.5px, transparent 1.5px);
+  background-size: 46px 46px;
+  will-change: transform;
+  animation: brut-grid-drift 10s linear infinite;
+}
+
+@keyframes brut-grid-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(46px, 46px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brut-grid-bg::before {
+    animation: none;
+  }
+}
+
+.brut-card {
+  background: #ffffff;
+  border: 2.5px solid #141414;
+  border-radius: 16px;
+  box-shadow: 4px 4px 0 #141414;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.brut-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 #141414;
+}
+
+.brut-card-tilt {
+  background: #ffffff;
+  border: 2.5px solid #141414;
+  border-radius: 16px;
+  box-shadow: 4px 4px 0 #141414;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+.brut-card-tilt:hover {
+  box-shadow: 6px 6px 0 #141414;
+}
+
+.brut-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 2.5px solid #141414;
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 #141414;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.brut-btn:hover {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 1.5px 1.5px 0 #141414;
+}
+.brut-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 #141414;
+}
+
+.brut-btn-rect {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 2.5px solid #141414;
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 #141414;
+  font-weight: 700;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.brut-btn-rect:hover {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 1.5px 1.5px 0 #141414;
+}
+.brut-btn-rect:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 #141414;
+}
+
+.hero-text-shadow {
+  text-shadow: 0 3px 0 rgba(20, 20, 20, 0.16);
+}
+
+.sticker {
+  filter: drop-shadow(0 6px 0 rgba(20, 20, 20, 0.12));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes brut-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.brut-marquee {
+  animation: brut-marquee 28s linear infinite;
+}
+
+@keyframes brut-bob {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(1.5deg);
+  }
+}
+.brut-bob {
+  animation: brut-bob 5s ease-in-out infinite;
+}

@@ -15,7 +15,18 @@ module.exports = {
       '2xl':'1536px',
     },
     extend: {
+      boxShadow: {
+        brut:      "4px 4px 0 #141414",
+        "brut-lg": "7px 7px 0 #141414",
+        "brut-sm": "2px 2px 0 #141414",
+      },
       colors: {
+        "canvas": "#FFE46B",
+        "grid-yellow": "#FFE46B",
+        "ink":    "#141414",
+        "brut-cyan": "#19C4EB",
+        "brut-cyan-bright": "#1CE3FF",
+        "sun":    "#FFC857",
         "primary":                "#70d4ef",
         "primary-teal":           "#0b8da6",
         "primary-teal-dim":       "#00687b",
@@ -86,6 +97,7 @@ module.exports = {
         "base":                "8px",
       },
       fontFamily: {
+        "brut":       ["Space Grotesk", "sans-serif"],
         "display":    ["Poetsen One", "sans-serif"],
         "body":       ["Poltawski Nowy", "serif"],
         "label":      ["Pontano Sans", "sans-serif"],
