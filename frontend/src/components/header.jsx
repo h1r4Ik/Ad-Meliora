@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 export const WHATSAPP_URL = 'https://wa.me/?text=Hi%20Ad%20Meliora%2C%20I%20have%20a%20problem%20to%20solve';
 
@@ -30,17 +31,26 @@ export default function Header() {
   }, []);
 
   return (
-    <header className="absolute top-0 inset-x-0 z-50 font-brut">
+    <header className="fixed top-0 inset-x-0 z-50 font-brut pointer-events-none">
       <div className="max-w-[1680px] mx-auto px-5 md:px-8 lg:px-10 pt-5 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] md:gap-4">
-        {/* Left cyan dot mark */}
+        {/* Left logo mark */}
         <Link
           href="/"
           aria-label="Ad Meliora Home"
-          className="w-10 h-10 rounded-full bg-brut-cyan border-[2.5px] border-ink shadow-brut-sm flex-shrink-0 justify-self-start transition-transform hover:scale-105"
-        />
+          className="pointer-events-auto w-12 h-12 rounded-full bg-[#111518] border-[2.5px] border-ink shadow-[3px_3px_0_#19C4EB] flex-shrink-0 justify-self-start flex items-center justify-center overflow-hidden p-1 transition-transform hover:scale-105"
+        >
+        <Image
+            src="/logoo.png"
+            alt="Ad Meliora Logo"
+            width={36}
+            height={36}
+            className="w-full h-full object-contain scale-125"
+            priority
+          />
+        </Link>
 
         {/* Center pill nav (true horizontal center) */}
-        <nav className="hidden md:flex items-center gap-1 justify-self-center bg-white border-[2.5px] border-ink rounded-full px-1.5 py-1 shadow-brut-sm">
+        <nav className="pointer-events-auto hidden md:flex items-center gap-1 justify-self-center bg-white border-[2.5px] border-ink rounded-full px-1.5 py-1 shadow-brut-sm">
           {NAV_LINKS.map((l) => (
             <a
               key={l.id}
@@ -57,7 +67,7 @@ export default function Header() {
         </nav>
 
         {/* Right CTA (desktop only) */}
-        <div className="hidden md:flex justify-self-end">
+        <div className="pointer-events-auto hidden md:flex justify-self-end">
           <a
             href="/#contact"
             className="brut-btn bg-brut-cyan-bright text-ink text-xs leading-none uppercase px-5 py-3 no-underline"
@@ -67,7 +77,7 @@ export default function Header() {
         </div>
 
         {/* Hamburger button (mobile only) */}
-        <div className="block md:hidden">
+        <div className="pointer-events-auto block md:hidden">
           <button
             className="brut-btn bg-white px-3 py-2 text-ink"
             aria-label="Toggle menu"
@@ -80,7 +90,7 @@ export default function Header() {
 
       {/* Mobile menu dropdown */}
       {open && (
-        <div className="md:hidden mx-5 mt-3 brut-card p-4 flex flex-col gap-2">
+        <div className="pointer-events-auto md:hidden mx-5 mt-3 brut-card p-4 flex flex-col gap-2">
           {NAV_LINKS.map((l) => (
             <a
               key={l.id}

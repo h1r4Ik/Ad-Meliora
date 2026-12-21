@@ -11,11 +11,11 @@ import { FadeUp } from '../functions/fadeup';
 /* Swap these paths when the individual mascot poses are added to /public/mascots */
 const MASCOT = {
   wave: '/robot-mascot.png',
-  laptop: '/robot-mascot.png',
-  think: '/robot-mascot.png',
-  sit: '/robot-mascot.png',
-  stand: '/robot-mascot.png',
-  jump: '/robot-mascot.png',
+  laptop: '/robot-laptop-mascot.png',
+  think: '/robot-think-mascot.png',
+  sit: '/robot-sit-mascot.png',
+  stand: '/robot-stand-mascot.png',
+  jump: '/robot-jump-mascot.png',
 };
 
 const MARQUEE = [
@@ -427,11 +427,11 @@ export default function Page() {
       <div className="relative z-10 max-w-[1680px] mx-auto px-5 md:px-8 lg:px-10">
         {/* ── What We Do (RIGHT OPTION: icon cards + Pick Your Superpower) ── */}
         <section id="what-we-do" className="pt-20 pb-16 scroll-mt-8 relative">
-          <Sparkle className="w-6 h-6 absolute top-14 right-2 hidden sm:block" fill="#FFE055" />
+          <Sparkle className="w-6 h-6 absolute top-14 right-2" fill="#FFE055" />
 
           <FadeUp>
             <h2 className="font-display text-4xl md:text-5xl text-ink leading-none">
-              what we do
+              What we do
             </h2>
             <div className="mt-3">
               <span className="inline-block bg-brut-cyan-bright text-white hero-text-shadow border-2 border-ink rounded-full px-4 py-1 text-[11px] font-extrabold uppercase tracking-wide shadow-[2px_2px_0_#141414]">
@@ -446,7 +446,7 @@ export default function Page() {
               <Sparkle className="w-5 h-5 absolute top-8 left-4" fill="#FFE46B" />
               <Sparkle className="w-4 h-4 absolute top-14 left-12" fill="#FFFFFF" />
               <Sparkle className="w-7 h-7 absolute bottom-16 right-4" fill="#FFE055" />
-              <Mascot pose="laptop" className="w-full h-[320px] md:h-[420px]" />
+              <Mascot pose="laptop" className="w-full h-[320px] md:h-[520px]" />
             </div>
 
             {/* Right icon cards */}
@@ -568,7 +568,7 @@ export default function Page() {
                         {/* Cute party hat sitting above the mascot */}
                         <svg
                           viewBox="0 0 40 44"
-                          className="w-9 h-10 absolute top-0 left-1/2 -translate-x-1/2 z-10 rotate-[-8deg]"
+                          className="w-9 h-10 absolute top-1 left-1/2  z-10 rotate-[8deg]"
                           aria-hidden="true"
                         >
                           <polygon points="20,6 6,40 34,40" fill="#19C4EB" stroke="#141414" strokeWidth="2.5" strokeLinejoin="round" />
@@ -592,13 +592,13 @@ export default function Page() {
         {/* ── Minds behind the mission (RIGHT OPTION: tilted cards + loops + peeking mascot) ── */}
         <section id="dms" className="py-16 scroll-mt-8">
           <FadeUp>
-            <h2 className="font-display text-4xl md:text-5xl text-ink leading-none">
+            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl text-ink leading-none">
               Minds behind the mission
             </h2>
           </FadeUp>
 
           <div className="mt-10 relative">
-            {/* Dashed curly connector lines weaving behind cards */}
+            {/* Dashed curly connector lines weaving behind cards (desktop) */}
             <svg
               viewBox="0 0 900 220"
               className="hidden md:block absolute inset-0 w-full h-full pointer-events-none select-none z-0"
@@ -621,27 +621,48 @@ export default function Page() {
               />
             </svg>
 
-            {/* Tiny peeking mascot in the middle gap */}
-            <div className="hidden md:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none w-16 h-16 rotate-[-12deg]">
+            {/* Dashed curly connector lines weaving behind stacked cards (mobile) */}
+            <svg
+              viewBox="0 0 320 420"
+              preserveAspectRatio="none"
+              className="md:hidden absolute inset-0 w-full h-full pointer-events-none select-none z-0"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M40 20 C260 80, 40 170, 260 220 C300 290, 30 340, 240 400"
+                stroke="#141414"
+                strokeWidth="2"
+                strokeDasharray="6 6"
+                opacity="0.45"
+              />
+            </svg>
+
+            {/* Decorative sparkles */}
+            <Sparkle className="w-5 h-5 absolute -top-6 right-16 md:hidden" fill="#FFFFFF" />
+            <Sparkle className="w-4 h-4 absolute -bottom-5 left-2 md:hidden" fill="#1CE3FF" />
+
+            {/* Peeking mascot */}
+            <div className="absolute right-1 -top-12 w-20 h-20 rotate-[-18deg] md:left-1/2 md:right-auto md:-translate-x-1/3 md:top-1/2 md:-translate-y-1/3 md:w-32 md:h-32 md:rotate-[-30deg] z-10 pointer-events-none">
               <Mascot pose="wave" className="w-full h-full" />
             </div>
 
             <div className="relative z-10 grid md:grid-cols-2 gap-6 md:gap-x-12 md:gap-y-7">
               {TEAM.map((t, i) => (
-                <FadeUp key={t.name} delay={i * 0.08}>
-                  <div className={`brut-card-tilt p-4 md:px-5 md:py-4 flex items-center gap-3.5 ${t.tilt}`}>
-                    <span className="bg-brut-cyan-bright w-11 h-11 rounded-full border-2 border-ink shadow-[2px_2px_0_#141414] flex items-center justify-center font-brut font-extrabold text-sm text-ink flex-shrink-0">
+                <FadeUp key={t.name} delay={i * 0.08} className="min-w-0">
+                  <div className={`brut-card-tilt p-3.5 sm:p-4 md:px-5 md:py-4 flex items-center gap-3 sm:gap-3.5 min-w-0 ${t.tilt}`}>
+                    <span className="bg-brut-cyan-bright w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 border-ink shadow-[2px_2px_0_#141414] flex items-center justify-center font-brut font-extrabold text-xs sm:text-sm text-ink flex-shrink-0">
                       {t.initials}
                     </span>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-brut font-extrabold uppercase text-base leading-tight text-ink">
+                      <h3 className="font-brut font-extrabold uppercase text-sm sm:text-base leading-tight text-ink">
                         {t.name}
                       </h3>
-                      <p className="text-[11px] font-semibold text-ink/75 truncate">
+                      <p className="text-[11px] font-semibold text-ink/75 leading-snug sm:truncate">
                         {t.role}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
                       <IconBtn icon="photo_camera" label={`${t.name} Instagram`} />
                       <IconBtn icon="share" label={`Share ${t.name}`} />
                     </div>
@@ -664,8 +685,8 @@ export default function Page() {
 
           {/* Right tilted brutalist CTA card */}
           <FadeUp className="relative max-w-lg mx-auto md:mx-0 w-full">
-            <Sparkle className="w-6 h-6 absolute -right-5 top-1/2 hidden sm:block" fill="#FFFFFF" />
-            <Sparkle className="w-4 h-4 absolute -right-2 top-[58%] hidden sm:block" fill="#FFE055" />
+            <Sparkle className="w-6 h-6 absolute right-1 sm:-right-5 top-1/2 z-20 pointer-events-none" fill="#FFFFFF" />
+            <Sparkle className="w-4 h-4 absolute right-3 sm:-right-2 top-[58%] z-20 pointer-events-none" fill="#FFE055" />
 
             <div className="relative bg-white border-[3px] border-ink shadow-[8px_8px_0_#141414] rounded-sm p-8 md:p-10 pb-12 md:rotate-[2.5deg]">
               {/* Starburst sticker */}
